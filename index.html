@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desayuno Action Medias</title>
+<meta name="claude:search" content="Invitación navideña digital estilo caricatura cute en navy, coral y turquesa. Se toca un buzón con nieve, sale un sobre y luego una carta con borde de bastón de caramelo con fecha, hora y lugar del desayuno. Tiene stickers con los logos de los medios, nieve cayendo y botones para agregar al calendario y ver cómo llegar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cute, caricatura navideña, cero texto de más.
+   IDEA: una tarjeta navideña ilustrada: buzón con nieve → sobre → carta.
+   PICTURE: buzón coral con gorro de nieve, sobre con nieve derretida, carta con borde de bastón de caramelo.
+   COLOUR and TYPE: noche navy FCO, coral como rojo navideño, turquesa de acento, blanco nieve; DM Serif Display + DM Sans (branding FCO).
+   LAYOUT: cada paso es un solo objeto centrado en una pantalla. */
+:root{color-scheme:dark;--bg:#282F68;--hot:#00E0D8;--red:#FF6767;--deep:#282F68;--mid:#6069AE;--light:#EAEBF4;--ink:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#343c80 0%,#282F68 55%,#1d2250 100%) fixed;color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+canvas#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.hand{font-family:"DM Serif Display",Georgia,serif;font-weight:400}
+.step{min-height:100svh;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:32px 16px;text-align:center}
+.step.on{display:flex;animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.tap{all:unset;cursor:pointer;display:block;-webkit-tap-highlight-color:transparent;border-radius:24px}
+.tap:focus-visible{outline:3px dashed var(--hot);outline-offset:8px}
+.say{margin:0;font:italic 400 clamp(28px,7vw,40px)/1.05 "DM Serif Display",Georgia,serif;color:#fff;text-wrap:balance}
+.say small{display:block;font-size:.75em;color:var(--hot)}
+.wiggle{animation:wig 2.4s ease-in-out infinite}
+@keyframes wig{0%,100%{transform:rotate(0)}10%{transform:rotate(-3deg)}20%{transform:rotate(3deg)}30%{transform:rotate(0)}}
+
+/* buzón */
+#mailbox{width:min(84vw,380px);height:auto;overflow:visible;filter:drop-shadow(0 14px 0 rgba(0,0,0,.2))}
+#door{transform-origin:110px 200px;transition:transform .5s ease}
+#flag{transform-origin:287px 160px;transition:transform .4s ease .1s}
+#popEnv{opacity:0;transition:transform .7s cubic-bezier(.3,1.5,.5,1) .3s,opacity .2s .3s}
+.opening #door{transform:scaleY(.15)}
+.opening #flag{transform:rotate(-80deg)}
+.opening #popEnv{opacity:1;transform:translateY(-120px) rotate(-8deg)}
+
+/* sobre */
+#envelope{width:min(86vw,400px);height:auto;overflow:visible}
+#ltr{transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
+.pulling #ltr{transform:translateY(-70px)}
+
+/* carta final */
+.card{position:relative;width:min(92vw,440px);padding:14px;border-radius:22px;background:repeating-linear-gradient(45deg,var(--red) 0 12px,#fff 12px 24px,var(--hot) 24px 36px,#fff 36px 48px);box-shadow:0 18px 0 rgba(0,0,0,.2)}
+.inner{background:#fff;border-radius:12px;padding:34px 22px 26px;position:relative}
+.inner::before{content:"";position:absolute;inset:0;border-radius:12px;background:radial-gradient(#dfe1f1 1.2px,transparent 1.6px) 0 0/18px 18px;opacity:.6;pointer-events:none}
+.inner>*{position:relative}
+.mug{width:96px;margin:-6px auto 0;display:block}
+.card h1{margin:4px 0 0;font:400 clamp(40px,11vw,56px)/.95 "DM Serif Display",Georgia,serif;color:var(--red);text-wrap:balance}
+.from{margin:8px 0 18px;font:italic 400 22px "DM Serif Display",Georgia,serif;color:var(--mid)}
+.when{font:600 18px/1.3 "DM Sans";letter-spacing:.02em;color:var(--deep);margin:0}
+.when b{display:block;font-size:30px;color:var(--red)}
+.where{margin:14px 0 0;font:600 17px "DM Sans";color:var(--deep)}
+.where span{display:block;font-weight:400;color:var(--mid);font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;font:600 15px "DM Sans";text-decoration:none;color:#fff;background:var(--red);box-shadow:0 4px 0 #e04f5a}
+.btn.alt{background:#fff;color:var(--deep);border:2px solid var(--deep);box-shadow:0 4px 0 #c9cdf0}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn:focus-visible{outline:3px dashed var(--hot);outline-offset:3px}
+.medias{list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;margin:24px 0 0}
+.stk{background:var(--bg);border:4px solid #fff;border-radius:16px;padding:8px 12px;height:58px;display:grid;place-items:center;box-shadow:0 0 0 1.5px #d9dcf0,0 5px 0 rgba(40,47,104,.16);transform:rotate(var(--r));animation:bounce 3.2s ease-in-out infinite}
+.stk img{display:block;height:32px;width:auto;max-width:110px;object-fit:contain}
+.stk img[alt="Líderes Mexicanos"]{height:24px}.stk img[alt="Aura"],.stk img[alt="Byma"]{height:26px}.stk img[alt="Eliot"]{height:38px}
+@keyframes bounce{0%,100%{transform:rotate(var(--r)) translateY(0)}50%{transform:rotate(var(--r)) translateY(-4px)}}
+@keyframes swing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.corner{position:absolute;width:86px;pointer-events:none}
+.corner.tl{left:-30px;top:-34px;transform:rotate(-18deg)}
+.corner.br{right:-26px;bottom:-30px}
+.again{all:unset;cursor:pointer;font:400 20px "DM Serif Display",Georgia,serif;color:#c9cdf0;text-decoration:underline;text-underline-offset:4px;padding:10px}
+.again:focus-visible{outline:2px dashed var(--hot)}
+.music{position:fixed;top:14px;right:14px;z-index:20;width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:var(--red);color:#fff;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 4px 0 #e04f5a;display:none;place-items:center}
+.music.show{display:grid}.music.off{background:var(--mid);box-shadow:0 4px 0 #3d4485}
+.music:focus-visible{outline:3px dashed var(--hot);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<audio id="song" src="song.mp3#t=10" preload="auto"></audio>
+<button class="music" id="music" aria-label="Silenciar música" aria-pressed="false">♪</button>
+
+<!-- PASO 1: buzón -->
+<section class="step on" id="s1">
+  <button class="tap" id="openBox" aria-label="Abrir el buzón">
+    <svg id="mailbox" viewBox="0 0 320 300" aria-hidden="true">
+      <!-- sobre que sale del buzón -->
+      <g id="popEnv"><rect x="70" y="110" width="90" height="60" rx="6" fill="#fff"/><path d="M70 116 L115 148 L160 116" fill="none" stroke="#FF6767" stroke-width="5" stroke-linecap="round"/><circle cx="115" cy="150" r="7" fill="#00E0D8"/></g>
+      <!-- poste y nieve del piso -->
+      <rect x="146" y="196" width="26" height="78" rx="4" fill="#6069AE"/>
+      <ellipse cx="160" cy="278" rx="120" ry="16" fill="#fff"/>
+      <!-- cuerpo -->
+      <path d="M60 200 V120 Q60 64 116 64 H226 Q282 64 282 120 V200 Z" fill="#e85a5f"/>
+      <path d="M150 80 H262" stroke="#ff8a8a" stroke-width="6" stroke-linecap="round" opacity=".6"/>
+      <text x="220" y="146" text-anchor="middle" class="hand" font-size="27" fill="#fff" transform="rotate(-8 220 146)">¡Tienes</text>
+      <text x="224" y="176" text-anchor="middle" class="hand" font-size="27" fill="#fff" transform="rotate(-8 224 176)">correo!</text>
+      <!-- puerta -->
+      <g id="door"><path d="M60 200 V120 Q60 64 110 64 Q160 64 160 120 V200 Z" fill="#FF6767"/><path d="M76 190 V124 Q76 82 110 82" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/><circle cx="148" cy="140" r="6" fill="#EAEBF4"/></g>
+      <!-- bandera -->
+      <g id="flag"><rect x="282" y="96" width="10" height="70" rx="4" fill="#00E0D8"/><rect x="282" y="96" width="34" height="24" rx="5" fill="#00E0D8"/></g>
+      <!-- gorro de nieve -->
+      <path d="M56 112 Q60 58 116 58 H228 Q288 58 288 112 Q280 104 272 116 Q262 100 252 118 Q246 132 238 114 Q226 102 214 116 Q200 132 192 112 Q180 100 168 118 Q160 140 150 116 Q138 100 124 116 Q112 128 104 110 Q92 98 82 114 Q72 128 66 108 Z" fill="#fff"/>
+      <!-- muérdago y esferas -->
+      <g transform="translate(78 54)"><path d="M0 0 q14 -18 30 -4 q-14 4 -30 4z" fill="#2e9b5f"/><path d="M0 0 q-6 -20 12 -26 q0 14 -12 26z" fill="#37b06c"/><circle cx="2" cy="2" r="6" fill="#FF6767"/><circle cx="12" cy="6" r="5" fill="#00E0D8"/></g>
+      <use href="#ornament" x="236" y="214" width="46" height="54" style="color:#00E0D8"/>
+      <use href="#ornament" x="270" y="228" width="34" height="40" style="color:#FF6767"/>
+      <use href="#cane" x="26" y="196" width="34" height="80"/>
+      <use href="#spark" x="290" y="40" width="18" height="18"/><use href="#spark" x="30" y="92" width="14" height="14"/>
+    </svg>
+  </button>
+  <p class="say wiggle">Toca el buzón<br>para abrir la magia…</p>
+</section>
+
+<!-- PASO 2: sobre -->
+<section class="step" id="s2">
+  <button class="tap" id="openEnv" aria-label="Sacar la carta del sobre">
+    <svg id="envelope" viewBox="0 0 320 300" aria-hidden="true">
+      <rect x="30" y="110" width="260" height="170" rx="14" fill="#e04f5a"/>
+      <g id="ltr">
+        <rect x="50" y="34" width="220" height="170" rx="8" fill="#fff"/>
+        <rect x="56" y="40" width="208" height="158" rx="5" fill="none" stroke="#00E0D8" stroke-width="4" stroke-dasharray="10 7"/>
+        <rect x="222" y="50" width="32" height="38" rx="3" fill="#EAEBF4" stroke="#FF6767" stroke-width="2" stroke-dasharray="3 3"/>
+        <use href="#cane" x="228" y="54" width="20" height="30"/>
+        <text x="160" y="108" text-anchor="middle" class="hand" font-size="19" fill="#FF6767" transform="rotate(-3 160 108)">¡Gracias por</text>
+        <text x="160" y="132" text-anchor="middle" class="hand" font-size="19" fill="#FF6767" transform="rotate(-3 160 132)">formar parte de</text>
+        <text x="160" y="156" text-anchor="middle" class="hand" font-size="19" fill="#FF6767" transform="rotate(-3 160 156)">este equipo!</text>
+      </g>
+      <path d="M30 140 L160 220 L290 140 V266 Q290 280 276 280 H44 Q30 280 30 266 Z" fill="#FF6767"/>
+      <path d="M30 140 L160 220 L290 140" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
+      <!-- nieve derretida -->
+      <path d="M26 140 Q40 128 60 146 L96 168 Q100 196 112 176 L130 186 Q134 214 146 196 L160 206 L184 192 Q192 220 202 188 L232 170 Q238 192 248 164 L270 150 Q286 128 296 140 Q298 156 286 150 L160 228 L34 150 Q22 156 26 140Z" fill="#fff"/>
+      <use href="#ornament" x="236" y="214" width="54" height="64" style="color:#00E0D8"/>
+      <use href="#ornament" x="210" y="244" width="36" height="42" style="color:#FF6767"/>
+      <g transform="translate(36 116)"><path d="M0 0 q14 -18 30 -4 q-14 4 -30 4z" fill="#2e9b5f"/><path d="M0 0 q-6 -20 12 -26 q0 14 -12 26z" fill="#37b06c"/><circle cx="2" cy="2" r="6" fill="#FF6767"/><circle cx="12" cy="6" r="5" fill="#00E0D8"/></g>
+      <use href="#spark" x="290" y="60" width="18" height="18"/><use href="#spark" x="14" y="70" width="12" height="12"/>
+    </svg>
+  </button>
+  <p class="say">Tienes una invitación ✨<small>toca la carta</small></p>
+</section>
+
+<!-- PASO 3: carta -->
+<section class="step" id="s3">
+  <div class="card">
+    <svg class="corner tl" viewBox="0 0 60 70" aria-hidden="true"><use href="#ornament" width="60" height="70" style="color:#FF6767"/></svg>
+    <svg class="corner br" viewBox="0 0 40 90" aria-hidden="true"><use href="#cane" width="40" height="90"/></svg>
+    <div class="inner">
+      <svg class="mug" viewBox="0 0 120 110" aria-hidden="true">
+        <path d="M46 20 q-8 -10 0 -18 M62 22 q-8 -10 0 -18 M78 20 q-8 -10 0 -18" fill="none" stroke="#c9cdf0" stroke-width="4" stroke-linecap="round"/>
+        <path d="M86 50 q22 0 22 18 t-24 18" fill="none" stroke="#FF6767" stroke-width="9"/>
+        <path d="M30 34 H92 V82 Q92 102 72 102 H50 Q30 102 30 82 Z" fill="#FF6767"/>
+        <path d="M30 34 H92 V44 Q61 50 30 44 Z" fill="#fff"/>
+        <path d="M30 44 q8 8 14 0 q8 10 16 0 q8 8 16 0 q8 10 16 0" fill="#fff"/>
+        <circle cx="61" cy="72" r="10" fill="#00E0D8"/><path d="M56 72 h10 M61 67 v10" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <h1>Desayuno Action Medias</h1>
+      <p class="from">¡Te esperamos!</p>
+      <p class="when">Viernes 18 de diciembre<b>9:30 am</b></p>
+      <p class="where">Alesia Mediterráneo<span>Pedregal</span></p>
+      <div class="btns">
+        <a class="btn" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Desayuno%20Action%20Medias&dates=20261218T093000/20261218T113000&ctz=America/Mexico_City&location=Alesia%20Mediterr%C3%A1neo%20Pedregal">Agregar al calendario</a>
+        <a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/place/alesia+mediterr%C3%A1neo/data=!4m2!3m1!1s0x85cdffde309994ab:0x5b109e96ed46c42">Cómo llegar</a>
+      </div>
+      <ul class="medias" id="medias" aria-label="Los medios: Aura, Byma, Eliot, Líderes Mexicanos y Victory"></ul>
+    </div>
+  </div>
+  <button class="again" id="again">ver de nuevo</button>
+</section>
+
+<!-- dibujitos reutilizables -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ornament" viewBox="0 0 60 70">
+      <rect x="23" y="2" width="14" height="10" rx="3" fill="#f2c94c"/>
+      <circle cx="30" cy="40" r="26" fill="currentColor"/>
+      <path d="M6 34 q12 8 24 0 t24 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+      <path d="M8 50 q11 -6 22 0 t22 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7" opacity=".9"/>
+      <ellipse cx="20" cy="28" rx="6" ry="4" fill="#fff" opacity=".6"/>
+    </symbol>
+    <symbol id="cane" viewBox="0 0 40 90">
+      <path d="M12 86 V30 a14 14 0 0 1 28 0 v6" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+      <path d="M12 86 V30 a14 14 0 0 1 28 0 v6" fill="none" stroke="#FF6767" stroke-width="10" stroke-linecap="round" stroke-dasharray="7 7"/>
+    </symbol>
+    <symbol id="spark" viewBox="0 0 20 20"><path d="M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8Z" fill="#fff"/></symbol>
+  </defs>
+</svg>
+
+<script>
+{
+  const MEDIAS = [["Aura", "#00B8B2", "#fff", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGlkPSJDYXBhXzIiIGRhdGEtbmFtZT0iQ2FwYSAyIiB2aWV3Qm94PSIwIDAgNDMxLjY3IDExMy4yOCI+PGRlZnM+PHN0eWxlPiAgICAgIC5jbHMtMSB7ICAgICAgICBmaWxsOiAjMDA5ODNhOyAgICAgIH0gICAgPC9zdHlsZT48L2RlZnM+PGcgaWQ9IkNhcGFfMS0yIiBkYXRhLW5hbWU9IkNhcGEgMSI+PGc+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNjUuNTcsNjkuMzR2NDEuNjdjLTMuMy41Ny02LjMyLjg2LTkuMDQuODYtMTYuMTUsMC0yOS42MS01LjMxLTQwLjM4LTE1Ljk0QzUuMzgsODUuMzIsMCw3MiwwLDU1Ljk5UzUuNDQsMjcuMjEsMTYuMzEsMTYuMzdDMjcuMTksNS41Myw0MC40MS4xMSw1NS45OS4xMWMxNy4zNywwLDMxLjA2LDUuMDgsNDEuMDgsMTUuMjQsMTAuMDEsMTAuMTYsMTUuMDIsMjQuMDMsMTUuMDIsNDEuNjJ2NTIuNjVoLTQwLjI3di00OS43NWMwLTUuNjctMS4zOC0xMC4xOS00LjE1LTEzLjU3LTIuNzYtMy4zNy02LjQ4LTUuMDYtMTEuMTQtNS4wNi00LjI0LDAtNy45LDEuNTQtMTAuOTgsNC42My0zLjA5LDMuMDktNC42Myw2Ljc1LTQuNjMsMTAuOTgsMCw0LjQ1LDEuNCw4LjExLDQuMiwxMC45OCwyLjgsMi44Nyw2LjM1LDQuMzEsMTAuNjYsNC4zMSwzLjUyLDAsNi43OC0uOTMsOS44LTIuOFoiPjwvcGF0aD48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0xMzUuNTYsMy43N2g0MC4yN3Y2MC42MmMwLDYuMSwyLjU1LDkuMTUsNy42NCw5LjE1czcuNTQtMy4wNSw3LjU0LTkuMTVWMy43N2g0MC4yN3Y1OS44N2MwLDEzLjkzLTQuNjMsMjUuNjgtMTMuODksMzUuMjYtOS4yNiw5LjU4LTIwLjYsMTQuMzctMzQuMDIsMTQuMzctMTUuMjksMC0yNy42LTUuNTYtMzYuOTMtMTYuNjktNy4yNS04LjY5LTEwLjg4LTIwLjc0LTEwLjg4LTM2LjE4VjMuNzdaIj48L3BhdGg+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMzEzLjY2LDEuMTh2NDMuMDdjLTIuOC0xLjU4LTUuMzUtMi4zNy03LjY0LTIuMzctNy4zMiwwLTEwLjk4LDUuNi0xMC45OCwxNi44djUwLjkzaC00MC4yN3YtNTguNjhjMC0xNS41LDQuMjQtMjcuODcsMTIuNzEtMzcuMDksOC40Ny05LjIyLDE5Ljc4LTEzLjg0LDMzLjkyLTEzLjg0LDMuMTYsMCw3LjI1LjQsMTIuMjgsMS4xOFoiPjwvcGF0aD48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0zODUuMTYsNjkuMzR2NDEuNjdjLTMuMy41Ny02LjMyLjg2LTkuMDQuODYtMTYuMTUsMC0yOS42MS01LjMxLTQwLjM4LTE1Ljk0LTEwLjc3LTEwLjYyLTE2LjE1LTIzLjk0LTE2LjE1LTM5Ljk1czUuNDQtMjguNzksMTYuMzEtMzkuNjNDMzQ2Ljc3LDUuNTMsMzYwLC4xMSwzNzUuNTcuMTFjMTcuMzcsMCwzMS4wNiw1LjA4LDQxLjA4LDE1LjI0LDEwLjAxLDEwLjE2LDE1LjAyLDI0LjAzLDE1LjAyLDQxLjYydjUyLjY1aC00MC4yN3YtNDkuNzVjMC01LjY3LTEuMzgtMTAuMTktNC4xNC0xMy41Ny0yLjc2LTMuMzctNi40OC01LjA2LTExLjE0LTUuMDYtNC4yNCwwLTcuOSwxLjU0LTEwLjk4LDQuNjMtMy4wOSwzLjA5LTQuNjMsNi43NS00LjYzLDEwLjk4LDAsNC40NSwxLjQsOC4xMSw0LjIsMTAuOTgsMi44LDIuODcsNi4zNSw0LjMxLDEwLjY2LDQuMzEsMy41MSwwLDYuNzgtLjkzLDkuOC0yLjhaIj48L3BhdGg+PC9nPjwvZz48L3N2Zz4="], ["Byma", "#FF9500", "#fff", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGlkPSJDYXBhXzIiIGRhdGEtbmFtZT0iQ2FwYSAyIiB2aWV3Qm94PSIwIDAgNDgwLjE3IDE5MS4wNyI+PGRlZnM+PHN0eWxlPiAgICAgIC5jbHMtMSB7ICAgICAgICBmaWxsOiAjZWI2NjFhOyAgICAgIH0gICAgPC9zdHlsZT48L2RlZnM+PGcgaWQ9IkNhcGFfMS0yIiBkYXRhLW5hbWU9IkNhcGEgMSI+PGc+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMzk2LjIyLDE0My45MWMtMTAuNzUsMC0xOS42Mi0yLjQ1LTI2LjYtNy4zNi02Ljk5LTQuOS0xMi4xOS0xMS40NS0xNS42Mi0xOS42NS0zLjQzLTguMTktNS4xNC0xNy4zMy01LjE0LTI3LjQxczEuODEtMTkuODUsNS40NC0yOC4xMmMzLjYzLTguMjYsOS4wNy0xNC43OCwxNi4zMy0xOS41NSw3LjI2LTQuNzcsMTYuMzMtNy4xNSwyNy4yMS03LjE1LDQuMDMsMCw3Ljk2LjQ0LDExLjc5LDEuMzEsMy44My44OCw3LjQyLDIuMjIsMTAuNzgsNC4wMywzLjM2LDEuODEsNi4xOCw0LjIsOC40Niw3LjE2di0xMC42NGgyNC45OXYxMDUuOTdoLTI0LjE5bC0uNC0xMy4xYy0yLjQyLDMuMzYtNS4zOCw2LjA4LTguODcsOC4xNi0zLjUsMi4wOC03LjI5LDMuNjYtMTEuMzksNC43NC00LjEsMS4wNy04LjM2LDEuNjEtMTIuOCwxLjYxWk00MDAuODYsMTIxLjMzYzYuNDUsMCwxMS43Mi0xLjUxLDE1LjgyLTQuNTMsNC4xLTMuMDIsNy4xOS02Ljk4LDkuMjctMTEuODksMi4wOC00LjksMy4xMi0xMC4xOCwzLjEyLTE1Ljgycy0xLjAxLTExLjI1LTMuMDItMTYuMDJjLTIuMDItNC43Ny01LjExLTguNi05LjI3LTExLjQ5LTQuMTctMi44OS05LjQ3LTQuMzMtMTUuOTItNC4zM3MtMTIuMDYsMS41NS0xNi4wMiw0LjY0Yy0zLjk3LDMuMDktNi44Miw3LjA5LTguNTcsMTEuOTktMS43NSw0LjkxLTIuNjIsMTAuMjUtMi42MiwxNi4wMiwwLDQuMy41LDguMzMsMS41MSwxMi4wOSwxLjAxLDMuNzYsMi41NSw3LjA5LDQuNjQsOS45OCwyLjA4LDIuODksNC44Nyw1LjE3LDguMzYsNi44NSwzLjQ5LDEuNjgsNy43MiwyLjUyLDEyLjcsMi41MloiPjwvcGF0aD48Zz48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik04NC4zMSwxNDMuOTFjLTMuOSwwLTcuNzktLjQtMTEuNjktMS4yMS0zLjktLjgxLTcuNjYtMi4yMi0xMS4yOS00LjIzLTMuNjMtMi4wMi02LjkyLTQuNy05Ljg4LTguMDZsLS40LDEyLjA5aC0yNC4xOVYwaDI0Ljk5djQ5LjU4YzMuNzYtNC45Nyw4LjczLTguNywxNC45MS0xMS4xOSw2LjE4LTIuNDgsMTIuNS0zLjczLDE4Ljk1LTMuNzMsMTAuNjEsMCwxOS4yOCwyLjM5LDI2LDcuMTUsNi43Miw0Ljc3LDExLjcyLDExLjI2LDE1LjAyLDE5LjQ1LDMuMjksOC4yLDQuOTQsMTcuNDcsNC45NCwyNy44MXMtMS42OCwxOS42NS01LjA0LDI3LjkxYy0zLjM2LDguMjYtOC41MywxNC44MS0xNS41MiwxOS42NS02Ljk5LDQuODQtMTUuOTIsNy4yNi0yNi44MSw3LjI2Wk03OS44NywxMjEuNzRjNi44NSwwLDEyLjI2LTEuNTgsMTYuMjItNC43NCwzLjk2LTMuMTYsNi43OC03LjIyLDguNDYtMTIuMTksMS42OC00Ljk3LDIuNTItMTAuMjgsMi41Mi0xNS45MnMtLjkxLTEwLjg4LTIuNzItMTUuNzJjLTEuODEtNC44NC00LjctOC43LTguNjctMTEuNTktMy45Ny0yLjg5LTkuMzEtNC4zMy0xNi4wMi00LjMzLTYuMDUsMC0xMS4xOSwxLjU1LTE1LjQyLDQuNjQtNC4yMywzLjA5LTcuNDMsNy4xMi05LjU3LDEyLjA5LTIuMTUsNC45Ny0zLjIyLDEwLjE1LTMuMjIsMTUuNTIsMCw1LjY0Ljk3LDEwLjkyLDIuOTIsMTUuODIsMS45NSw0LjkxLDUuMDQsOC44Nyw5LjI3LDExLjg5LDQuMjMsMy4wMiw5LjY0LDQuNTMsMTYuMjIsNC41M1oiPjwvcGF0aD48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0zNDYuOSw1My45MWMtNi41OC0xNy42OS0yNC44NS0yMi4yMS00Mi40My0xNy42NC04LjEzLDIuMzItMTQuNTgsNy4xOC0xOS42NSwxNC4zMS01LTkuMzYtMTMuMTMtMTQuMzUtMjMuMTMtMTUuNi0uNDgtLjA2LS45NS0uMTItMS40My0uMTcsMCwwLDAsMCwwLDAtMS41Mi0uMTMtMy4wOS0uMTgtNC42OS0uMTUtLjc1LDAtMS41MSwwLTIuMjUuMDQtMy4wNy4xOS02LjE5LjY5LTkuMjksMS40Ny00Ljc1LDEuMzQtOS4xNiwzLjU4LTEzLjAxLDYuNzEtLjI1LjItLjUuNDEtLjc0LjYyLS4wNS4wNS0uMS4wOS0uMTYuMTQtLjQyLjM3LS44NC43Ni0xLjI1LDEuMTZ2LTguNTJoLTI0Ljk5djUwLjU5YzAsNi4wNS0uNzEsMTEuNjktMi4xMiwxNi45My0xLjQxLDUuMjQtMy45Myw5LjU0LTcuNTYsMTIuOS0zLjYzLDMuMzYtOC44Nyw1LjA0LTE1LjcyLDUuMDQtNS4yNCwwLTkuNDQtLjk3LTEyLjYtMi45Mi0zLjE2LTEuOTUtNS41NC00LjUtNy4xNi03LjY2LTEuNjEtMy4xNi0yLjY1LTYuNjUtMy4xMi0xMC40OC0uNDctMy44My0uNzEtNy42OS0uNzEtMTEuNTl2LTUyLjgxaC0yNC45OXY1OC40NWMwLDkuNTQsMS4zOCwxOC4wNCw0LjEzLDI1LjUsMi43NSw3LjQ2LDcuMTksMTMuMywxMy4zLDE3LjUzLDYuMTEsNC4yMywxNC4zNCw2LjM1LDI0LjY5LDYuMzUsNC4wMywwLDguMDYtLjQ3LDEyLjA5LTEuNDEsNC4wMy0uOTQsNy43OS0yLjM4LDExLjI5LTQuMzMsMy40OS0xLjk1LDYuNDUtNC41Myw4Ljg3LTcuNzZ2Ny42NmMwLDkuMjctMi40OSwxNi41Ni03LjQ2LDIxLjg3LTQuOTcsNS4zMS0xMi43LDcuOTYtMjMuMTgsNy45Ni02LjcyLDAtMTIuOS0xLjA0LTE4LjU0LTMuMTItNS42NC0yLjA4LTEwLjc1LTQuODctMTUuMzItOC4zNmwtOC44NywxOS45NWM2LjU4LDUuMjQsMTMuNzQsOC45NywyMS40NywxMS4xOSw3LjcyLDIuMjIsMTUuNjksMy4zMywyMy44OCwzLjMzLDkuNjcsMCwxNy44NC0xLjM4LDI0LjQ5LTQuMTMsNi42NS0yLjc1LDEyLjA2LTYuNzIsMTYuMjItMTEuODksNC4xNi01LjE3LDcuMTktMTEuNDIsOS4wNy0xOC43NCwxLjg4LTcuMzMsMi44Mi0xNS40OCwyLjgyLTI0LjQ5di00OC45M2MwLTMuNDYuMzktNi45MywxLjM0LTEwLjI2LjY0LTIuMjUsMS40OS00LjQyLDIuNTgtNi40MiwyLjI5LTQuMTcsNS40OS02Ljk3LDkuNy04LjIyLDEuMzYtLjQsMi44MS0uNjUsNC4zOC0uNzIsMi4yLS4xNyw0LjE5LDAsNS45OC40NywzLjMyLjgyLDUuODIsMi42NSw3LjY5LDUuNDIsMS45LDIuNzYsMy4wOCw2LjM4LDMuNSwxMC43MS4wNi4yNi4xMS44Ny4xNiwxLjc3LjE3LDIuMjUuMjIsNC41LjI0LDYuNTl2Ni45Yy4wNywxMC45OS4wMywyNS43NiwwLDM3LjAzdjE2LjM0aDI1LjAzdi01Ny42NGMuMDItNi4zLDEuMjItMTMuMTEsNC4yMy0xOC42NCwzLjIyLTUuODcsOC4yMy05LjA0LDE1LjMyLTguOTcsNi45OC0uMSwxMS4zLDIuODYsMTMuOTEsOC41NywyLjIyLDQuOTEsMi4zNSwxMS4xNSwyLjQyLDE2LjQzdjYwLjI2aDI0Ljk5di02Ny45MmMwLTcuNzktMS4xNC0xNC42OC0zLjQzLTIwLjY2WiI+PC9wYXRoPjxnPjxyZWN0IGNsYXNzPSJjbHMtMSIgeD0iNDM2LjkyIiB5PSIzNi41MiIgd2lkdGg9IjE1Ljg5IiBoZWlnaHQ9IjEwNS45MiI+PC9yZWN0PjxyZWN0IGNsYXNzPSJjbHMtMSIgeD0iNDU3LjUxIiB5PSIzNi41MiIgd2lkdGg9IjcuOTQiIGhlaWdodD0iMTA1LjkyIj48L3JlY3Q+PHJlY3QgY2xhc3M9ImNscy0xIiB4PSI0NzAuMTYiIHk9IjM2LjUyIiB3aWR0aD0iMy41MyIgaGVpZ2h0PSIxMDUuOTIiPjwvcmVjdD48cmVjdCBjbGFzcz0iY2xzLTEiIHg9IjQ3OC40IiB5PSIzNi41MiIgd2lkdGg9IjEuNzciIGhlaWdodD0iMTA1LjkyIj48L3JlY3Q+PC9nPjxnPjxyZWN0IGNsYXNzPSJjbHMtMSIgeD0iMjcuMzYiIHk9Ii4zMyIgd2lkdGg9IjE1Ljg5IiBoZWlnaHQ9IjE0Mi4xMSI+PC9yZWN0PjxyZWN0IGNsYXNzPSJjbHMtMSIgeD0iMTQuNzEiIHk9Ii4zMyIgd2lkdGg9IjcuOTQiIGhlaWdodD0iMTQyLjExIj48L3JlY3Q+PHJlY3QgY2xhc3M9ImNscy0xIiB4PSI2LjQ3IiB5PSIuMzMiIHdpZHRoPSIzLjUzIiBoZWlnaHQ9IjE0Mi4xMSI+PC9yZWN0PjxyZWN0IGNsYXNzPSJjbHMtMSIgeT0iLjMzIiB3aWR0aD0iMS43NyIgaGVpZ2h0PSIxNDIuMTEiPjwvcmVjdD48L2c+PC9nPjwvZz48L2c+PC9zdmc+"], ["Eliot", "#F5C800", "#282F68", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGlkPSJDYXBhXzIiIGRhdGEtbmFtZT0iQ2FwYSAyIiB2aWV3Qm94PSIwIDAgMzI1LjU0IDIxMC42MyI+PGRlZnM+PHN0eWxlPiAgICAgIC5jbHMtMSB7ICAgICAgICBmaWxsOiAjZmZlZDAwOyAgICAgIH0gICAgPC9zdHlsZT48L2RlZnM+PGcgaWQ9IkNhcGFfMS0yIiBkYXRhLW5hbWU9IkNhcGEgMSI+PHBhdGggY2xhc3M9ImNscy0xIiBkPSJNNzEuNTMsMTgzLjcxYy0zLjkzLTYuNTYtMTAuNTEtOS4wNi0yMS45Mi02LjA0LTkuNTMsMi42MS0yNC40MSw5LjM3LTM1LjAxLDE1LjQ0LDIuODMtMTIuMjcsNi43MS0yNi43NSwxMS4wMi00MS41NywxMi41Mi02LjI0LDI5LjUxLTEzLjQ3LDQyLjE4LTE2LjI4LDMuMDUtLjY4LDIuNzktMi4xLDEuNjgtNC4wOS0zLjczLTYuODUtOS42MS05LjUxLTIxLjI2LTYuNDMtNC4xOCwxLjE3LTEwLjE5LDMtMTYuMzEsNS42LDcuNTMtMjMuNzEsMTUuMTQtNDYuOTUsMjEuODYtNjMuMjksMTMuODctNS41NSwyOS41MS0xMy40OCw0Ni40NS0xNi45OCwyLjkxLS4xNSwzLjA2LTEuOTIsMi0zLjY3LTQuMjktNy4yMi0xMC4yMi0xMC4xMi0yMC4wMy03LjY5LTEzLjEsMy4xNS0zNy42MywxNS43Ny01Ny4zNCwxOC45LTIuNC4yOC0yLjkyLDEuNC0yLjA1LDMuNDMsMi4zNSw0LjY4LDUuODIsOC44NiwxMi4xNCw5Ljk0QzIxLjAyLDEwNi4yNCw1Ljg2LDE1NS42Ny41NSwxODcuMzFjLTEuMTQsNi45NC0uNTYsMTAuMDMsMi4zMSwxMy42LDIuMjIsMi43Miw0LjMsNS45OCw2LjU4LDcuNywzLjQ5LDIuOTQsNi4wNywyLjM3LDEwLjMxLjE5LDEyLjQ3LTYuNDgsMzYuOS0xOC4zMyw1MC4xLTIxLjAxLDIuODItLjYzLDIuNzgtMi4xMSwxLjY4LTQuMDlNMTgwLjU3LDcxLjYyYzIuNDMtNCwyLjg2LTEwLjc5LTEuMzUtMTYuMjktNC4yNi01Ljc0LTExLjYtNy4wOS0xNC42LTIuMjItMyw0Ljg4LTIuODMsMTIuMjcsMi4xMywxNy44Niw0LjY4LDUuNCwxMS4zOSw0LjY2LDEzLjgxLjY1TTMyNC4yNCw5OC4yM2MtMS41Ni0zLjEzLTQuMDYtMi4wNy00LjkzLDEuMDktNS4zMywxOS43Ni0xNS41NCwzOS42LTI2LjIsNDEuNDctOS45NSwxLjcxLTE1LjMtMTIuNDYtMTAuODItMzEuNTMsNS4xNy0yMS45NSwxNC4yMi00Ny45OCwyMC4zOC02NS45NCw1LjY5LTIuMjUsMTIuODQtNC41OCwxOC4xMy01LjAxLDMuNTItLjc4LDQuMTUtMi42NSwxLjk3LTUuMTQtMi40Ni0yLjY4LTYuNzgtNi4xOC0xNS45LTMuOTEsMy4zMS0xMy42MSwxLjg0LTIxLjQ2LTEuOTktMjcuNTQtMS43MS0yLjYtNC4xLTIuMzEtNS42NCwxLjI1LTMuMDEsNi4xMS03LjQ4LDE4Ljc1LTEyLjMxLDMzLjQ0LTYuMiwyLjEyLTEyLjY5LDQuMDUtMTkuMyw1LjI3LTMuNTcuNTQtNC42NiwyLjUyLTEuNjksNS4zMywyLjM3LDIuMiw4LjQ0LDQuNTcsMTYuNDIsMi44LTYuNTcsMjEuMDItMTIuNjgsNDMuMTgtMTUuMzcsNTYuMTYtNi4xMywyOS44NCw5LjYxLDQ0LjY3LDI1LjIsNDEuNzIsMTguOTItMy40NSwzMC40OC0yNy44MSwzMi4yNC0zNS4zOCwxLjMyLTUuOTksMS42OS0xMC41My0uMi0xNC4wN00yOTUuMzQsMTkzLjU4aC4wMnMtMzkuODItNDYuMzgtMzkuODItNDYuMzhoMHMtLjAzLS4wMy0uMDQtLjA0Yy0xLjY1LTEuOTMtMy45Ni0yLjgtNi4yLTIuNmwtMi45Ni0zLjQ0cy0uMDguMDYtLjExLjFjNi41My0xMiwxMC40OS0yNi44MywxMS4xNy0zOS41NnYtNS4yYy0uMTItMS45NS0uNDQtMy42Mi0uNTYtNS41Ny0xLjgxLTE3LjQzLTkuMTYtMTcuNTQtMTUuOTUtMjMuNzEtNS45LTUuMzgtMTAuMjktNi42My0xNy40OC00LjU0LTEzLjkxLDQuMDgtMjUuNjQsMjEuMDQtMzEuNTIsMzkuMTktMy4yMiw5Ljg0LTQuODUsMTkuNjktNC40NSwyOC41OC00LjA1LDE3Ljc2LTEzLjg5LDM1LjkxLTI0LjI1LDM4LjctNy40MiwyLjE0LTkuNjMtNy4wMy02LjU5LTIyLjA2LDIuNjktMTIuOTksOS41Mi0zMS4zNCwxMi40OS00Mi44OSwzLjQtMTMuMTQtLjQtMjIuOTQtNC42NC0yNS45Ny0yLjI4LTEuNzItMy43OS0uNjQtNS4zNywyLjY4LTYuMzYsMTQuMjktMTYuNTksNDUuNzgtMTkuMiw2NC40My0uMDIuMTgtLjA0LjM1LS4wNi41My02LjU2LDE3LjM0LTE3Ljc1LDMzLTI3LjYzLDM0LjMzLTEwLjc0LDEuMzktMTEuODYtMTguOTItNi44NS00NC4zLDE4LjMtMTguNDIsMzkuMjQtNTIuNzgsNDEuMDItODMuNjMuNzItMTEuOC0yLjM0LTIwLjI4LTEwLjMxLTI0Ljk2LTMuODctMi4zNy03LjA2LTEuMTYtOS44NywzLjQzLTE5LjIyLDMwLjUxLTM3LjksNzkuNDgtMzguODEsMTIyLjc3LS41NywyNi44NywxMC4yNiwzNi4zNiwyNi41NCwzMy4yNSwxMS41Ni0yLjI2LDIxLjA3LTExLjk3LDI3LjE2LTIwLjk2LDMuMDYsOC43MSwxMC4wNSwxMy4yMSwyMS4wNiwxMC43NywxMi4yNi0yLjcyLDI0LjMyLTE0LjQ0LDI5LjM1LTI5LjI0LDEuNjgsMy4zNSwzLjg3LDYuMzYsNi42OCw4Ljg3LDExLjcxLDEwLjI4LDIzLjYzLDguNjMsMzEuNTQsMy45LDQuMS0yLjQ3LDcuODEtNi4wNSwxMS4wOS0xMC4zNmwxLjU3LDEuODNjLS4zNSwyLjQ0LjI4LDUuMDEsMS45NSw2Ljk1LjE1LjE4LjMxLjMzLjQ3LjQ5bDM5LjE1LDQ1LjU5Yy4xMy4xOC4yNy4zNi40Mi41NCwyLjg3LDMuMzUsNy43MSwzLjUzLDEwLjc5LjQxLDMuMDgtMy4xMywzLjI1LTguMzcuMzctMTEuNzItLjA2LS4wNy0uMTItLjEzLS4xOS0uMk0xMTEuMTMsMTEyLjAzYzEwLjQ4LTM0LjAzLDIyLjktNjQuMjcsMjYuMzEtNjMuMDQsMy40MSwxLjIzLTIuNTksNDIuMTgtMjkuOCw3NS43LjkzLTQuMTcsMi4wOS04LjM5LDMuNDktMTIuNjZNMjM3Ljg4LDExOS43MWMtLjQ2LDEuMjktLjk0LDIuNTUtMS40NCwzLjc5LTcuNDIsMjMuOTYtMjAuMDEsMzUuMjItMjcuNTQsMzEuMjQtMS4wMS0uNTUtMS44OC0xLjUzLTIuNjItMi43OS02LjUxLTUuODUtNi4zNC0yNC45NC44Ni00NS4xNiw3LjU3LTIxLjI3LDIwLjExLTM1Ljk0LDI4LjYxLTMzLjg1LDEuMTMtLjUzLDIuNDkuMTEsMy42NiwyLjI1LDUuODIsNi41NCw1LjQsMjUuMDEtMS41NCw0NC41Ij48L3BhdGg+PC9nPjwvc3ZnPg=="], ["Líderes Mexicanos", "#F24848", "#fff", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGlkPSJMYXllcl8yIiBkYXRhLW5hbWU9IkxheWVyIDIiIHZpZXdCb3g9IjAgMCA1OTMuNTYgMTM5LjQ4Ij48ZyBpZD0iTGF5ZXJfMS0yIiBkYXRhLW5hbWU9IkxheWVyIDEiPjxnPjxwYXRoIGQ9Ik0wLDMuMDJsMzIuODIsMTUuMXY3NC42OGgzOS4zOXYyOC4zOUgwVjMuMDJaIiBmaWxsPSIjMjMxZjIwIiBzdHJva2Utd2lkdGg9IjAiPjwvcGF0aD48cGF0aCBkPSJNODAuMzYsMy4wMmgzMi44MnYxMTguMTZoLTMyLjgyVjMuMDJaIiBmaWxsPSIjMjMxZjIwIiBzdHJva2Utd2lkdGg9IjAiPjwvcGF0aD48cGF0aCBkPSJNODAuMzYsMy4wMmgzMi44MmwtMzIuODIsMTUuNjZWMy4wMloiIGZpbGw9IiNlZDFjMjQiIHN0cm9rZS13aWR0aD0iMCI+PC9wYXRoPjxwYXRoIGQ9Ik0xMjMuMTEsMy4wMmg0OC40NGMzNC4yNCwwLDU3LjMxLDIzLjQyLDU3LjMxLDU4LjM3LDAsMzYuNzMtMjIuMzYsNTkuNzktNTguMTksNTkuNzloLTQ3LjU1VjMuMDJaTTE2OC4zNiw5NC41N2MxNy4zOSwwLDI2LjYxLTExLjE4LDI2LjYxLTMyLjQ3cy05Ljc2LTMxLjk0LTI2LjYxLTMxLjk0aC0xMi4wN3Y2NC40aDEyLjA3WiIgZmlsbD0iIzIzMWYyMCIgc3Ryb2tlLXdpZHRoPSIwIj48L3BhdGg+PHBhdGggZD0iTTIzNC40NywzLjAyaDc3LjRsLTguODMsMjYuNjFoLTM2LjYzdjE4LjQ1aDMzLjA0czAsMjYuNjEsMCwyNi42MWgtMzMuMDR2MTkuMzRoNDUuNDZ2MjcuMTVoLTc3LjRWMy4wMloiIGZpbGw9IiMyMzFmMjAiIHN0cm9rZS13aWR0aD0iMCI+PC9wYXRoPjxwYXRoIGQ9Ik00MjEuNTMsMy4wMmg3Ny40bC04LjgzLDI2LjYxaC0zNi42M3YxOC40NWgzMy4wNHMwLDI2LjYxLDAsMjYuNjFoLTMzLjA0djE5LjM0aDQ1LjQ2djI3LjE1aC03Ny40VjMuMDJaIiBmaWxsPSIjMjMxZjIwIiBzdHJva2Utd2lkdGg9IjAiPjwvcGF0aD48cGF0aCBkPSJNMzIwLjU5LDMuMDJoNDguNzljMjQuNjYsMCwzOS45MiwxNC41NSwzOS45MiwzNy45NywwLDE3LjAzLTEwLjI5LDMwLjctMjUuMTksMzNsNDcuMzMsNjUuNDloLTM5LjI2cy00MC01OC45My00MC01OC45M3Y0MC42M2gtMzEuNThWMy4wMlpNMzYyLjQ2LDU2Ljc3YzguMTYsMCwxMy42Ni01LjUsMTMuNjYtMTMuNDgsMC04LjUyLTUuMTQtMTMuNjYtMTMuNjYtMTMuNjZoLTkuOTN2MjcuMTRoOS45M1oiIGZpbGw9IiMyMzFmMjAiIHN0cm9rZS13aWR0aD0iMCI+PC9wYXRoPjxwYXRoIGQ9Ik01MTcuNDIsODEuNjFjOS43NiwxMS43MSwxNy4zOSwxNi4zMiwyNS45LDE2LjMyLDkuNzYsMCwxNS45Ny00LjYxLDE1Ljk3LTExLjcxLDAtNi41Ni0zLjczLTkuNTgtMTYuMzItMTMuMTMtMTYuNjgtNC42MS0yMy4wNy04LjE2LTI4LjU2LTE1LjQ0LTQuMDgtNS4zMi02LjAzLTExLjcxLTYuMDMtMTkuMTYsMC0yMi44OSwxNy4yMS0zOC41LDQyLjQtMzguNSwxMi4wNywwLDIwLjc2LDIuNjYsMzUuODQsMTEuMThsLTExLjUzLDI0LjMxYy03LjEtNi4zOS0xNS4wOC0xMC4xMS0yMi4zNi0xMC4xMXMtMTIuMDYsNC4wOC0xMi4wNiw5LjU4YzAsNC40NCwzLjAyLDguMTYsNy45OCw5LjU4bDE1Ljk3LDQuNzljMTcuNTYsNS4zMiwyNi40NCwxNi41LDI2LjQ0LDMzLjUzLDAsMjQuODQtMTguNDUsNDEuMzQtNDYuMTMsNDEuMzQtMTEuNTMsMC0yMS42NC0yLjY2LTI5Ljk4LTguMTYtMy4xOS0xLjk1LTUuNjgtMy45LTEzLjQ4LTEwLjY1bDE1Ljk3LTIzLjc4WiIgZmlsbD0iIzIzMWYyMCIgc3Ryb2tlLXdpZHRoPSIwIj48L3BhdGg+PGc+PHBhdGggZD0iTTQxMC4zNSwxMjUuNzhsMy41NCw4LjAxLDMuNTctOC4wMSwyLjEzLDEwLjZoLTEuNDVsLTEuMjMtNi40Ni0zLjA2LDYuODQtMy4wMy02Ljg1LTEuMjEsNi40OGgtMS40NmwyLjIxLTEwLjZaIiBmaWxsPSIjZmZmIiBzdHJva2Utd2lkdGg9IjAiPjwvcGF0aD48cGF0aCBkPSJNNDMwLjU0LDEyNi40aDUuMzd2MS4yNWgtMy45MnYyLjcxaDMuODh2MS4yNWgtMy44OHYzLjU0aDMuOTJ2MS4yNWgtNS4zN3YtOS45OVoiIGZpbGw9IiNhN2E5YWMiIHN0cm9rZS13aWR0aD0iMCI+PC9wYXRoPjxwYXRoIGQ9Ik00NDUuMTksMTMxLjA1bC0yLjgzLTQuNjVoMS42NmwxLjk4LDMuNDYsMS45My0zLjQ2aDEuNTZsLTIuNyw0LjY5LDMuMjIsNS4yOWgtMS42OWwtMi4zMy00LjA5LTIuMjYsNC4wOWgtMS42MmwzLjA3LTUuMzRaIiBmaWxsPSIjYTdhOWFjIiBzdHJva2Utd2lkdGg9IjAiPjwvcGF0aD48cGF0aCBkPSJNNDU2LjQ5LDEyNi40aDEuNDV2OS45OWgtMS40NXYtOS45OVoiIGZpbGw9IiNhN2E5YWMiIHN0cm9rZS13aWR0aD0iMCI+PC9wYXRoPjxwYXRoIGQ9Ik00NzIuNDUsMTM1Ljg1Yy0uOTEuNTItMS43Ny43Ny0yLjc5Ljc3LTIuOSwwLTUuMDctMi4yMy01LjA3LTUuMTdzMi4yMi01LjI2LDUuMS01LjI2Yy45OSwwLDEuNzIuMTksMi43Ni43NnYxLjcxYy0xLjAyLS43OC0xLjctMS4wNS0yLjY5LTEuMDUtMi4xMSwwLTMuNjQsMS42Mi0zLjY0LDMuODRzMS41NiwzLjc4LDMuNjIsMy43OGMuOTYsMCwxLjcxLS4zLDIuNzEtMS4xdjEuNzNaIiBmaWxsPSIjYTdhOWFjIiBzdHJva2Utd2lkdGg9IjAiPjwvcGF0aD48cGF0aCBkPSJNNDgzLjUsMTI1Ljg5bDQuNzQsMTAuNWgtMS41OWwtMS4xLTIuNTloLTQuMjRsLTEuMTEsMi41OWgtMS41Nmw0Ljg2LTEwLjVaTTQ4NS4wOCwxMzIuNjhsLTEuNjUtMy44OC0xLjY1LDMuODhoMy4zWiIgZmlsbD0iI2E3YTlhYyIgc3Ryb2tlLXdpZHRoPSIwIj48L3BhdGg+PHBhdGggZD0iTTQ5NC43MSwxMjUuODdsNy41Myw3LjU2di03LjAzaDEuNDZ2MTAuMzZsLTcuNTMtNy41NnY3LjE4aC0xLjQ2di0xMC41MVoiIGZpbGw9IiNhN2E5YWMiIHN0cm9rZS13aWR0aD0iMCI+PC9wYXRoPjxwYXRoIGQ9Ik01MjAuODUsMTMxLjQyYzAsMi44OC0yLjMxLDUuMjEtNS4xNiw1LjIxLTMuMDYsMC01LjM4LTIuMjUtNS4zOC01LjIxczIuMjktNS4yNiw1LjI2LTUuMjYsNS4yOCwyLjMsNS4yOCw1LjI2Wk01MTEuODcsMTMxLjM5YzAsMi4xNywxLjY1LDMuODcsMy43NSwzLjg3czMuNjctMS43MywzLjY3LTMuODgtMS42NS0zLjg2LTMuNzItMy44Ni0zLjcsMS43MS0zLjcsMy44N1oiIGZpbGw9IiNhN2E5YWMiIHN0cm9rZS13aWR0aD0iMCI+PC9wYXRoPjxwYXRoIGQ9Ik01MjguMSwxMzQuMTFjLjcxLjgxLDEuMzksMS4xOSwyLjIxLDEuMTksMS4wMywwLDEuODMtLjcyLDEuODMtMS42NCwwLS42NS0uNDMtMS4xNS0xLjIxLTEuNDdsLTEuMjYtLjQ4Yy0xLjU2LS42Mi0yLjIyLTEuNC0yLjIyLTIuNjUsMC0xLjczLDEuMTctMi44NywyLjk2LTIuODcsMS4wOCwwLDEuODEuMzMsMi43NSwxLjIzbC0uOTUsMS4wMmMtLjc4LS43NS0xLjA4LS45MS0xLjc0LS45MS0uOTMsMC0xLjUzLjUyLTEuNTMsMS4zNywwLC42MS4zNCwxLjAyLDEuMTgsMS4zNi41LjE5Ljk5LjQsMS40Ny42LDEuNDQuNiwyLjA0LDEuMzgsMi4wNCwyLjYyLDAsMS44My0xLjM4LDMuMTMtMy4zMywzLjEzLTEuMjYsMC0yLjI1LS40Ny0zLjE1LTEuNWwuOTYtMVoiIGZpbGw9IiNhN2E5YWMiIHN0cm9rZS13aWR0aD0iMCI+PC9wYXRoPjwvZz48cGF0aCBkPSJNNTg0LjU4LDI1LjU1YzAtMi40NywyLjAxLTQuNDksNC40OS00LjQ5czQuNDksMi4wMSw0LjQ5LDQuNDktMi4wMSw0LjQ5LTQuNDksNC40OS00LjQ5LTIuMDEtNC40OS00LjQ5Wk01OTIuNDYsMjUuNTVjMC0yLjEtMS41Mi0zLjYyLTMuMzktMy42MnMtMy4zOSwxLjUyLTMuMzksMy42MiwxLjUyLDMuNjIsMy4zOSwzLjYyLDMuMzktMS41MiwzLjM5LTMuNjJaTTU4Ny4zNCwyMi45OWgxLjg5YzEuMjIsMCwxLjg4LjQyLDEuODgsMS40OSwwLC44Ny0uNSwxLjI5LTEuMzMsMS4zN2wxLjM3LDIuMjNoLS45N2wtMS4zMi0yLjE5aC0uNTd2Mi4xOWgtLjk1di01LjA4Wk01ODguMjksMjUuMTZoLjgzYy41NiwwLDEuMDQtLjA3LDEuMDQtLjc2LDAtLjYtLjU1LS43LTEuMDMtLjdoLS44NXYxLjQ1WiIgZmlsbD0iIzIzMWYyMCIgc3Ryb2tlLXdpZHRoPSIwIj48L3BhdGg+PC9nPjwvZz48L3N2Zz4="], ["Victory", "#4DA6FF", "#fff", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGlkPSJDYXBhXzIiIGRhdGEtbmFtZT0iQ2FwYSAyIiB2aWV3Qm94PSIwIDAgMzgwLjY0IDIzMS43OCI+PGRlZnM+PHN0eWxlPiAgICAgIC5jbHMtMSB7ICAgICAgICBmaWxsOiAjNTQ5ZGU3OyAgICAgIH0gICAgPC9zdHlsZT48L2RlZnM+PGcgaWQ9IkNhcGFfMS0yIiBkYXRhLW5hbWU9IkNhcGEgMSI+PGc+PHBvbHlnb24gY2xhc3M9ImNscy0xIiBwb2ludHM9IjM4LjYgMjAyLjE0IDU0LjgzIDAgMzkuMzYgMCAyOC4xOCAxNzkuMTcgMTcgMCAwIDAgMTYuMjQgMjAyLjE0IDM4LjYgMjAyLjE0Ij48L3BvbHlnb24+PHJlY3QgY2xhc3M9ImNscy0xIiB4PSI2Mi45NiIgd2lkdGg9IjE2Ljg1IiBoZWlnaHQ9IjIwMi4xNCI+PC9yZWN0PjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTExMy41NSwxODEuNzFjMTcuMTUsMCwyNi4yLTguMjUsMjYuMi0yNS43MXYtMTUuMmgtMTYuODJ2MTYuNWMwLDcuNDQtMy41NiwxMC4zNS04Ljg5LDEwLjM1cy04LjktMi45MS04LjktMTAuMzVWMjYuNjljMC03LjQ0LDMuNTYtMTAuNTEsOC45LTEwLjUxczguODksMy4wNyw4Ljg5LDEwLjUxdjEzLjFoMTYuODJ2LTExLjk3YzAtMTcuNDctOS4wNi0yNy44Mi0yNi4yLTI3Ljgycy0yNi4yLDEwLjM1LTI2LjIsMjcuODJ2MTI4LjE4YzAsMTcuNDcsOS4wNiwyNS43MSwyNi4yLDI1LjcxWiI+PC9wYXRoPjxwb2x5Z29uIGNsYXNzPSJjbHMtMSIgcG9pbnRzPSIxNjQuMTkgMTgyLjIgMTgxLjk4IDE4Mi4yIDE4MS45OCAxNy43OSAyMDAuNTggMTcuNzkgMjAwLjU4IDEuNjIgMTQ1LjU5IDEuNjIgMTQ1LjU5IDE3Ljc5IDE2NC4xOSAxNy43OSAxNjQuMTkgMTgyLjIiPjwvcG9seWdvbj48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0yMzQuMjQsMTgxLjcxYzE3LjQ3LDAsMjcuMDEtOC4yNSwyNy4wMS0yNi4zNlYyOC40N2MwLTE4LjEyLTkuNTQtMjguNDctMjcuMDEtMjguNDdzLTI3LjAxLDEwLjM1LTI3LjAxLDI4LjQ3djEyNi44OGMwLDE4LjEyLDkuNTQsMjYuMzYsMjcuMDEsMjYuMzZaTTIyNS4wMiwyNy4zNGMwLTguMDksMy41Ni0xMS4xNiw5LjIyLTExLjE2czkuMjIsMy4wNyw5LjIyLDExLjE2djEyOS4xNWMwLDguMDktMy41NiwxMS4xNi05LjIyLDExLjE2cy05LjIyLTMuMDctOS4yMi0xMS4xNlYyNy4zNFoiPjwvcGF0aD48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik0yODUuNjcsMTY2Ljg2aDUuODJjNy42NiwwLDEwLjU3LDMuMjIsMTAuNTcsMTMuMTd2MTkuNjFjMCw4LjczLjYxLDEwLjQxLDEuNTMsMTMuMTdoMTcuMTZjLTEuNjktMy45OC0xLjg0LTcuODEtMS44NC0xMy4wMnYtMTguODRjMC0xMi4xLTIuNzYtMjAuMDYtMTEuMTgtMjIuNjd2LS4zMWMxOS4zNy05LjQ5LDEzLjU0LTU5LjgxLDEyLjE3LTEyNy4xMmwtLjIyLTcuODdjMC0xNi41NC04LjQyLTIyLjk5LTI1Ljg4LTIyLjk5aC0yNC45N3YyMTIuODFoMTYuODV2LTQ1Ljk1Wk0yODUuNjcsMTUuMzJoNy42NmM1Ljk4LDAsOC41OCwzLjM3LDguNTgsMTEuMDN2MTEzLjg3YzAsOC41OC0zLjgzLDExLjMzLTEwLjExLDExLjMzaC02LjEzVjE1LjMyWiI+PC9wYXRoPjxwb2x5Z29uIGNsYXNzPSJjbHMtMSIgcG9pbnRzPSIzNDMuNDIgMjEyLjgxIDM2MC4yNyAyMTIuODEgMzYwLjI3IDE2Ny4xNyAzODAuNjQgMCAzNjQuMjUgMCAzNTIuNjEgMTQ1LjU3IDM0MC45NyAwIDMyMy4wNSAwIDM0My40MiAxNjcuMTcgMzQzLjQyIDIxMi44MSI+PC9wb2x5Z29uPjxwb2x5Z29uIGNsYXNzPSJjbHMtMSIgcG9pbnRzPSIxNi4yNCAyMDcuODMgODcuMzUgMjA3LjgzIDg3LjM1IDE4OS4wNSAyNjEuMjUgMTg5LjA1IDI2MS4yNSAyMTkuMzQgMzYwLjI3IDIxOS4zMyAzNjAuMjcgMjMxLjc3IDE2LjI0IDIzMS43OCAxNi4yNCAyMDcuODMiPjwvcG9seWdvbj48L2c+PC9nPjwvc3ZnPg=="]];
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  $("medias").innerHTML = MEDIAS.map(([n, c, bg, src], i) =>
+    `<li class="stk" style="--r:${[-7,5,-3,8,-6,4,-4][i]}deg;--bg:${bg};animation-delay:${i * -.35}s"><img src="${src}" alt="${n}"></li>`
+  ).join("");
+
+  const go = (from, to) => { $(from).classList.remove("on"); $(to).classList.add("on"); scrollTo({ top: 0 }); };
+
+  $("openBox").addEventListener("click", () => {
+    const s = $("s1"); if (s.classList.contains("opening")) return;
+    s.classList.add("opening");
+    const a = $("song"); a.volume = .6;
+    if (!a.dataset.started) { a.dataset.started = 1; try { a.currentTime = 10; } catch (e) {} }
+    if (a.paused && !$("music").classList.contains("off")) a.play().catch(() => {});
+    $("music").classList.add("show");
+    setTimeout(() => go("s1", "s2"), reduce ? 50 : 1300);
+  });
+  $("openEnv").addEventListener("click", () => {
+    const s = $("s2"); if (s.classList.contains("pulling")) return;
+    s.classList.add("pulling"); burst();
+    setTimeout(() => go("s2", "s3"), reduce ? 50 : 1000);
+  });
+  $("again").addEventListener("click", () => {
+    $("s1").classList.remove("opening"); $("s2").classList.remove("pulling"); go("s3", "s1");
+  });
+
+  $("song").addEventListener("ended", e => { e.target.currentTime = 10; e.target.play().catch(() => {}); });
+  $("music").addEventListener("click", () => {
+    const a = $("song"), b = $("music"), off = !b.classList.contains("off");
+    b.classList.toggle("off", off); b.textContent = off ? "✕" : "♪";
+    b.setAttribute("aria-pressed", off); b.setAttribute("aria-label", off ? "Poner música" : "Silenciar música");
+    off ? a.pause() : a.play().catch(() => {});
+  });
+
+  // nieve + confeti
+  const cv = $("snow"), cx = cv.getContext("2d");
+  let W, H, flakes = [], bits = [];
+  const size = () => {
+    const d = devicePixelRatio || 1;
+    W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+    flakes = Array.from({ length: Math.round(W / 10) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.6 + 1, v: Math.random() * .6 + .3, p: Math.random() * 6 }));
+  };
+  const burst = () => {
+    const cols = ["#FF6767", "#00E0D8", "#fff", "#f2c94c", ...MEDIAS.map(m => m[1])];
+    bits = Array.from({ length: 80 }, () => ({ x: W / 2, y: H * .45, vx: (Math.random() - .5) * 10, vy: -Math.random() * 9 - 3, r: Math.random() * 4 + 3, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6, life: 1 }));
+  };
+  const frame = () => {
+    cx.clearRect(0, 0, W, H);
+    cx.fillStyle = "#fff";
+    for (const f of flakes) {
+      f.y += f.v; f.p += .01; f.x += Math.sin(f.p) * .4;
+      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+      cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 7); cx.fill();
+    }
+    for (const b of bits) {
+      b.x += b.vx; b.y += b.vy; b.vy += .25; b.a += .2; b.life -= .012;
+      cx.save(); cx.globalAlpha = Math.max(0, b.life); cx.fillStyle = b.c;
+      cx.translate(b.x, b.y); cx.rotate(b.a); cx.fillRect(-b.r / 2, -b.r, b.r, b.r * 2); cx.restore();
+    }
+    bits = bits.filter(b => b.life > 0);
+    if (!reduce) requestAnimationFrame(frame);
+  };
+  const ro = new ResizeObserver(size); ro.observe(document.body);
+  size(); frame();
+}
+</script>
+</body>
+</html>
